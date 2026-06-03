@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>带货AI · AIGC 商品视频生成系统</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+
+<!-- ========== WORKSPACE SCREEN ========== -->
+<div id="workspace-screen" class="ws-screen">
+  <div class="ws-bg"><div class="ws-glow"></div></div>
+  <div class="ws-content">
+    <div class="ws-brand">
+      <div class="ws-logo">
+        <svg viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="10" fill="url(#lg1)"/><path d="M11 29V11l18 9-18 9Z" fill="white"/><defs><linearGradient id="lg1" x1="0" y1="0" x2="40" y2="40"><stop stop-color="#6366f1"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs></svg>
+      </div>
+      <div>
+        <h1 class="ws-title">带货AI</h1>
+        <p class="ws-subtitle">AIGC 商品视频生成系统</p>
+      </div>
+    </div>
+    <div class="ws-panels">
+      <div class="ws-panel">
+        <h2>新建工作区</h2>
+        <form id="create-ws-form">
+          <div class="fg"><label>工作区名称</label><input id="f-wsname" type="text" placeholder="例：夏季爆品推广" required /></div>
+          <div class="fg"><label>商品名称</label><input id="f-product" type="text" placeholder="例：防晒霜 SPF50+" required /></div>
+          <div class="fg-row">
+            <div class="fg">
+              <label>商品类目</label>
+              <select id="f-category">
+                <option>美妆护肤</option><option>服装配饰</option><option>食品饮料</option>
+                <option>数码电器</option><option>家居日用</option><option>运动户外</option><option>母婴用品</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label>推广平台</label>
+              <select id="f-platform">
+                <option>抖音</option><option>快手</option><option>小红书</option><option>视频号</option>
+                <option>TikTok</option><option>Instagram Reels</option><option>YouTube Shorts</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary w-full">创建工作区</button>
+        </form>
+      </div>
+      <div class="ws-panel ws-panel-recent">
+        <h2>最近工作区</h2>
+        <div id="recent-list"><div class="recent-empty"><svg viewBox="0 0 24 24" width="32" height="32"><path d="M3 7v13h18V7H3Zm0-2h18a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm8-3h2v3h-2V2Z" fill="currentColor"/></svg><p>暂无工作区</p><span>在左侧创建第一个工作区</span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MAIN APP ========== -->
+<div id="app" class="app hidden">
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <svg viewBox="0 0 28 28" fill="none" width="28" height="28"><rect width="28" height="28" rx="7" fill="url(#lg2)"/><path d="M9 21V7l13 7-13 7Z" fill="white"/><defs><linearGradient id="lg2" x1="0" y1="0" x2="28" y2="28"><stop stop-color="#6366f1"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs></svg>
+      <span>带货AI</span>
+    </div>
+    <div class="sb-workspace" id="sb-workspace">
+      <div class="sb-ws-icon" id="sb-ws-icon">P</div>
+      <div class="sb-ws-info">
+        <div class="sb-ws-name" id="sb-ws-name">工作区</div>
+        <div class="sb-ws-prod" id="sb-ws-prod">商品名称</div>
+      </div>
+      <button class="sb-ws-switch" id="sb-ws-switch" title="切换工作区">
+        <svg viewBox="0 0 24 24" width="13" height="13"><path d="m7 10 5-6 5 6m0 4-5 6-5-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      </button>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-nav-label">工作流</div>
+      <button class="nav-btn active" data-sec="overview"><span class="nav-ic"><svg viewBox="0 0 24 24" width="15" height="15"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="currentColor"/></svg></span>概览<span class="nav-badge" id="nb-overview"></span></button>
+      <button class="nav-btn" data-sec="materials"><span class="nav-ic"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2Zm-3-7-2.5-3.5L13 12.5 10 9l-4 5h12Z" fill="currentColor"/></svg></span>素材库<span class="nav-badge" id="nb-materials"></span></button>
+      <button class="nav-btn" data-sec="brief"><span class="nav-ic"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm4 18H6V4h7v5h5v11ZM8 15h8v-2H8v2Zm0 4h5v-2H8v2Z" fill="currentColor"/></svg></span>商品Brief<span class="nav-badge" id="nb-brief"></span></button>
+      <button class="nav-btn" data-sec="prompts"><span class="nav-ic"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20Zm-1-7h2v2h-2v-2Zm0-8h2v6h-2V7Z" fill="currentColor"/></svg></span>分镜提示词<span class="nav-badge" id="nb-prompts"></span></button>
+      <button class="nav-btn" data-sec="storyboard"><span class="nav-ic"><svg viewBox="0 0 24 24" width="15" height="15"><rect x="2" y="3" width="9" height="8" rx="1" fill="currentColor"/><rect x="13" y="3" width="9" height="8" rx="1" fill="currentColor"/><rect x="2" y="13" width="9" height="8" rx="1" fill="currentColor"/><rect x="13" y="13" width="9" height="8" rx="1" fill="currentColor"/></svg></span>分镜板<span class="nav-badge" id="nb-storyboard"></span></button>
+      <button class="nav-btn" data-sec="videos"><span class="nav-ic"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M8 5v14l11-7L8 5Z" fill="currentColor"/></svg></span>分镜视频<span class="nav-badge" id="nb-videos"></span></button>
+      <button class="nav-btn" data-sec="compose"><span class="nav-ic"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M4 6h16v2H4V6Zm0 5h16v2H4v-2Zm0 5h16v2H4v-2Z" fill="currentColor"/></svg></span>合成成片<span class="nav-badge" id="nb-compose"></span></button>
+      <div class="sb-nav-label" style="margin-top:6px">系统</div>
+      <button class="nav-btn" data-sec="tasks"><span class="nav-ic"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M9 11l3 3L22 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></span>任务进度<span class="nav-badge running" id="nb-tasks"></span></button>
+    </nav>
+    <div class="sb-bottom">
+      <button class="sb-action" id="btn-preview" disabled>
+        <svg viewBox="0 0 24 24" width="14" height="14"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M2 12C3.7 7.4 7.5 4 12 4s8.3 3.4 10 8c-1.7 4.6-5.5 8-10 8S3.7 16.6 2 12Z" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+        在线预览
+      </button>
+      <button class="sb-action sb-action-primary" id="btn-export" disabled>
+        <svg viewBox="0 0 24 24" width="14" height="14"><path d="M12 16l4-5h-3V4h-2v7H8l4 5Zm6 2H6v2h12v-2Z" fill="currentColor"/></svg>
+        导出视频
+      </button>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+
+    <!-- VIDEO TABS -->
+    <div class="video-tabs-bar" id="video-tabs-bar">
+      <div id="video-tabs" class="video-tabs"></div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <section id="sec-overview" class="sec">
+      <div class="sec-head">
+        <div><h2>概览</h2><p>工作区进度一览，快速进入各步骤</p></div>
+      </div>
+      <div class="ov-card" id="ov-card"></div>
+      <div class="steps" id="steps"></div>
+      <div class="ov-vp-panel" id="ov-vp-panel"></div>
+    </section>
+
+    <!-- MATERIALS -->
+    <section id="sec-materials" class="sec hidden">
+      <div class="sec-head">
+        <div><h2>素材库</h2><p>上传商品图片、视频、文档，AI 将依此生成 Brief</p></div>
+        <div class="sec-actions"><button class="btn btn-primary" id="btn-upload-trigger"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m4-5 5-5 5 5m-5-5v12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>上传素材</button></div>
+      </div>
+      <input type="file" id="file-input" class="file-hidden" multiple accept="image/*,video/*,.pdf,.doc,.docx,.txt" />
+      <div class="upload-zone" id="upload-zone">
+        <div class="uz-inner">
+          <svg viewBox="0 0 24 24" width="36" height="36"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m4-5 5-5 5 5m-5-5v12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+          <p>拖拽文件到此处，或 <button class="link-btn" id="uz-browse">点击选择</button></p>
+          <span>支持 JPG / PNG / MP4 / MOV / PDF / Word</span>
+        </div>
+      </div>
+      <div id="mat-toolbar" class="mat-toolbar hidden">
+        <div class="mat-toolbar-left">
+          <span id="mat-count" class="mat-count">0 个素材</span>
+          <span id="mat-storage" class="mat-storage"></span>
+        </div>
+        <div class="filter-row">
+          <button class="filter-btn active" data-filter="all">全部</button>
+          <button class="filter-btn" data-filter="image">图片</button>
+          <button class="filter-btn" data-filter="video">视频</button>
+          <button class="filter-btn" data-filter="document">文档</button>
+        </div>
+      </div>
+      <div id="mat-grid" class="mat-grid"></div>
+    </section>
+
+    <!-- BRIEF -->
+    <section id="sec-brief" class="sec hidden">
+      <div class="sec-head">
+        <div><h2>商品 Brief</h2><p>AI 分析素材，生成商品营销策略 Brief</p></div>
+        <div class="sec-actions"><button class="btn btn-primary" id="btn-gen-brief"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M13 2C7 2.6 2 6.8 2 12c0 2.1 1.1 5 3.2 6.8L4 20l6 3v-5L7.7 20.3C5.8 18.5 5 15.7 5 12c0-4.1 3-7.4 7-7.9V2Zm9 2.1-6 3v5l2.3-2.3C20.2 11.5 21 14.3 21 18c0 4.1-3 7.4-7 7.9V28l6-3-1.2-1.2C21 21 22 18.1 22 16c0-5.2-4-9.4-9-9.9V4l-1 .1Z" fill="currentColor"/></svg>AI 生成 Brief</button></div>
+      </div>
+      <div class="empty-state" id="brief-empty">
+        <svg viewBox="0 0 24 24" width="44" height="44"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm4 18H6V4h7v5h5v11ZM8 15h8v-2H8v2Zm0 4h5v-2H8v2Z" fill="currentColor"/></svg>
+        <h3>还未生成 Brief</h3><p>先上传商品素材，然后点击右上角「AI 生成 Brief」</p>
+      </div>
+      <div class="gen-state hidden" id="brief-gen">
+        <div class="spinner-ring"></div>
+        <h3>AI 正在分析素材…</h3>
+        <p id="brief-gen-step">正在提取商品特征</p>
+        <div class="prog-bar-wrap"><div class="prog-bar" id="brief-prog"></div></div>
+      </div>
+      <div class="brief-card hidden" id="brief-card">
+        <div class="brief-card-head">
+          <span class="tag-pill" id="brief-tag-pill">AI 生成 · 商品Brief</span>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn btn-ghost btn-sm hidden" id="btn-brief-cancel">取消</button>
+            <button class="btn btn-primary btn-sm hidden" id="btn-brief-save">保存修改</button>
+            <button class="btn btn-ghost btn-sm" id="btn-edit-brief"><svg viewBox="0 0 24 24" width="12" height="12"><path d="m11 4-7 7v3h3l7-7-3-3ZM20.5 4.5l-1-1a1.4 1.4 0 0 0-2 0l-1 1 3 3 1-1a1.4 1.4 0 0 0 0-2Z" fill="currentColor"/></svg>编辑</button>
+            <button class="btn btn-ghost btn-sm" id="btn-regen-brief"><svg viewBox="0 0 24 24" width="12" height="12"><path d="M17.65 6.35A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.76-4.24L13 11h7V4l-2.35 2.35Z" fill="currentColor"/></svg>重新生成</button>
+          </div>
+        </div>
+        <div id="brief-body"></div>
+      </div>
+    </section>
+
+    <!-- PROMPTS -->
+    <section id="sec-prompts" class="sec hidden">
+      <div class="sec-head">
+        <div><h2>分镜提示词</h2><p>生成视频分镜脚本，每个分镜附带 AI 图像提示词</p></div>
+        <div class="sec-actions">
+          <button class="btn btn-ghost" id="btn-prompts-cfg">
+            <svg viewBox="0 0 24 24" width="14" height="14"><path d="M12 15.5A3.5 3.5 0 0 1 8.5 12 3.5 3.5 0 0 1 12 8.5a3.5 3.5 0 0 1 3.5 3.5 3.5 3.5 0 0 1-3.5 3.5Zm7.43-2.45c.04-.32.07-.64.07-.97s-.03-.66-.07-1l2.11-1.63c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.3-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65C14.46 2.18 14.25 2 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1c-.23-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64L4.57 11c-.04.34-.07.67-.07 1s.03.65.07.97l-2.11 1.66c-.19.15-.25.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1.01c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.58 1.69-.98l2.49 1.01c.22.08.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.66Z" fill="currentColor"/></svg>
+            配置
+          </button>
+          <button class="btn btn-primary" id="btn-gen-prompts">生成提示词</button>
+        </div>
+      </div>
+      <div class="cfg-panel hidden" id="prompts-cfg">
+        <div class="cfg-row">
+          <div class="cfg-g"><label>视频时长</label><select id="cfg-dur"><option value="15">15秒</option><option value="30" selected>30秒</option><option value="60">60秒</option><option value="90">90秒</option></select></div>
+          <div class="cfg-g"><label>分镜数量</label><select id="cfg-shots"><option value="4">4个</option><option value="6" selected>6个</option><option value="8">8个</option></select></div>
+          <div class="cfg-g"><label>视频风格</label><select id="cfg-style"><option>时尚高级</option><option>真实自然</option><option>清新活力</option><option>专业评测</option><option>情绪共鸣</option></select></div>
+          <div class="cfg-g"><label>目标人群</label><select id="cfg-aud"><option>25-35岁都市白领</option><option>18-24岁年轻女性</option><option>30-45岁中年人群</option><option>学生党</option><option>宝妈群体</option></select></div>
+        </div>
+      </div>
+      <div class="empty-state" id="prompts-empty">
+        <svg viewBox="0 0 24 24" width="44" height="44"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 7v6m0 4h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+        <h3>还未生成分镜提示词</h3><p>请先生成 Brief，然后配置参数并生成</p>
+      </div>
+      <div class="gen-state hidden" id="prompts-gen">
+        <div class="spinner-ring"></div>
+        <h3>AI 正在规划分镜…</h3>
+        <p id="prompts-gen-step">分析商品卖点</p>
+        <div class="prog-bar-wrap"><div class="prog-bar" id="prompts-prog"></div></div>
+      </div>
+      <div id="shots-list" class="shots-list hidden"></div>
+    </section>
+
+    <!-- STORYBOARD -->
+    <section id="sec-storyboard" class="sec hidden">
+      <div class="sec-head">
+        <div><h2>分镜板</h2><p>AI 为每个分镜生成参考图像，可编辑提示词重新生成</p></div>
+        <div class="sec-actions">
+          <button class="btn btn-ghost" id="btn-regen-all-imgs">全部重生成</button>
+          <button class="btn btn-primary" id="btn-gen-all-imgs">生成全部分镜图</button>
+        </div>
+      </div>
+      <div class="empty-state" id="sb-empty">
+        <svg viewBox="0 0 24 24" width="44" height="44"><rect x="2" y="3" width="9" height="8" rx="1.5" fill="currentColor" opacity="0.3"/><rect x="13" y="3" width="9" height="8" rx="1.5" fill="currentColor"/><rect x="2" y="13" width="9" height="8" rx="1.5" fill="currentColor" opacity="0.6"/><rect x="13" y="13" width="9" height="8" rx="1.5" fill="currentColor" opacity="0.3"/></svg>
+        <h3>还未生成分镜板</h3><p>请先生成分镜提示词，然后点击「生成全部分镜图」</p>
+      </div>
+      <div id="sb-grid" class="sb-grid hidden"></div>
+    </section>
+
+    <!-- VIDEOS -->
+    <section id="sec-videos" class="sec hidden">
+      <div class="sec-head">
+        <div><h2>分镜视频</h2><p>AI 将分镜图转化为视频片段，支持单独重新生成</p></div>
+        <div class="sec-actions"><button class="btn btn-primary" id="btn-gen-all-vids">生成全部分镜视频</button></div>
+      </div>
+      <div class="empty-state" id="vids-empty">
+        <svg viewBox="0 0 24 24" width="44" height="44"><path d="M8 5v14l11-7L8 5Z" fill="currentColor"/></svg>
+        <h3>还未生成分镜视频</h3><p>请先生成分镜板图像，然后点击「生成全部分镜视频」</p>
+      </div>
+      <div id="vids-list" class="vids-list hidden"></div>
+    </section>
+
+    <!-- COMPOSE -->
+    <section id="sec-compose" class="sec hidden">
+      <div class="sec-head">
+        <div><h2>合成成片</h2><p>将所有分镜视频合成为完整的带货视频</p></div>
+      </div>
+      <div id="compose-area">
+        <div class="shot-seq" id="shot-seq"></div>
+        <div class="compose-cfg" id="compose-cfg">
+          <div class="compose-opts">
+            <div class="cfg-g"><label>背景音乐</label><select id="c-music"><option value="none">无</option><option value="upbeat">活力节拍</option><option value="gentle">轻柔背景</option><option value="trendy">流行节拍</option></select></div>
+            <div class="cfg-g"><label>转场效果</label><select id="c-trans"><option value="cut">硬切</option><option value="fade" selected>淡入淡出</option><option value="slide">滑动</option></select></div>
+            <div class="cfg-g"><label>画幅比例</label><select id="c-ratio"><option value="9:16" selected>9:16 竖屏</option><option value="1:1">1:1 方形</option><option value="16:9">16:9 横屏</option></select></div>
+          </div>
+          <button class="btn btn-primary btn-xl" id="btn-compose" disabled>
+            <svg viewBox="0 0 24 24" width="17" height="17"><path d="M4 6h16v2H4V6Zm0 5h16v2H4v-2Zm0 5h16v2H4v-2Z" fill="currentColor"/></svg>
+            一键合成成片
+          </button>
+        </div>
+        <div class="compose-prog hidden" id="compose-prog">
+          <div class="compose-prog-inner">
+            <div class="spinner-ring lg"></div>
+            <div>
+              <div class="compose-prog-title" id="compose-prog-title">正在合成视频…</div>
+              <div class="prog-bar-wrap"><div class="prog-bar" id="compose-prog-bar"></div></div>
+              <div class="compose-prog-step" id="compose-prog-step">初始化中…</div>
+            </div>
+          </div>
+        </div>
+        <div class="final-video hidden" id="final-video">
+          <div class="fv-head">
+            <span class="tag-pill success"><svg viewBox="0 0 24 24" width="11" height="11"><path d="m9 12 2 2 4-4m5 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" stroke="currentColor" stroke-width="2" fill="none"/></svg>合成完成</span>
+            <div class="fv-actions">
+              <button class="btn btn-ghost btn-sm" id="btn-fv-preview">预览</button>
+              <button class="btn btn-primary btn-sm" id="btn-fv-export">导出</button>
+            </div>
+          </div>
+          <div id="fv-player" class="fv-player"></div>
+          <div id="fv-meta" class="fv-meta"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TASKS -->
+    <section id="sec-tasks" class="sec hidden">
+      <div class="sec-head">
+        <div><h2>任务进度</h2><p>查看所有 AI 生成任务的实时状态</p></div>
+        <div class="sec-actions"><button class="btn btn-ghost btn-sm" id="btn-clear-tasks">清理已完成</button></div>
+      </div>
+      <div class="empty-state" id="tasks-empty">
+        <svg viewBox="0 0 24 24" width="44" height="44"><path d="M9 11l3 3L22 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+        <h3>暂无任务</h3><p>AI 生成任务将显示在这里</p>
+      </div>
+      <div id="tasks-list" class="tasks-list hidden"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ========== MODALS ========== -->
+<div id="modal-backdrop" class="modal-backdrop hidden"></div>
+
+<div id="modal-edit-prompt" class="modal hidden">
+  <div class="modal-head">
+    <div>
+      <h3>编辑分镜提示词</h3>
+      <p id="ep-shot-title" class="modal-sub"></p>
+    </div>
+    <button class="modal-close" data-close="edit-prompt">&times;</button>
+  </div>
+  <div class="modal-body">
+    <div class="fg"><label>图像生成提示词</label><textarea id="ep-prompt" rows="5" placeholder="描述您希望 AI 生成的画面内容、构图、光线、色调…"></textarea></div>
+    <div class="fg"><label>风格参考 <span class="label-hint">（可选）</span></label><input type="text" id="ep-style" placeholder="例：电影质感，高光晕染，产品摄影棚…" /></div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn btn-ghost" data-close="edit-prompt">取消</button>
+    <button class="btn btn-primary" id="btn-ep-confirm"><svg viewBox="0 0 24 24" width="13" height="13"><path d="M13 2C7 2.6 2 6.8 2 12c0 2.1 1.1 5 3.2 6.8L4 20l6 3v-5L7.7 20.3C5.8 18.5 5 15.7 5 12c0-4.1 3-7.4 7-7.9V2Z" fill="currentColor"/></svg>重新生成</button>
+  </div>
+</div>
+
+<div id="modal-preview" class="modal modal-lg hidden">
+  <div class="modal-head">
+    <h3 id="preview-title">预览</h3>
+    <button class="modal-close" data-close="preview">&times;</button>
+  </div>
+  <div class="modal-body" id="preview-body"></div>
+</div>
+
+<div id="modal-export" class="modal hidden">
+  <div class="modal-head">
+    <h3>导出视频</h3>
+    <button class="modal-close" data-close="export">&times;</button>
+  </div>
+  <div class="modal-body">
+    <div class="export-fmt-grid" id="export-fmt-grid">
+      <div class="export-fmt active" data-fmt="mp4-1080p"><div class="fmt-icon">1080p</div><div class="fmt-name">MP4 高清</div><div class="fmt-desc">推荐 · 抖音/TikTok/快手</div></div>
+      <div class="export-fmt" data-fmt="mp4-4k"><div class="fmt-icon">4K</div><div class="fmt-name">MP4 超清</div><div class="fmt-desc">超高清 · 大文件</div></div>
+      <div class="export-fmt" data-fmt="mp4-720p"><div class="fmt-icon">720p</div><div class="fmt-name">MP4 标清</div><div class="fmt-desc">节省空间</div></div>
+      <div class="export-fmt" data-fmt="gif"><div class="fmt-icon">GIF</div><div class="fmt-name">动图</div><div class="fmt-desc">社交分享</div></div>
+    </div>
+    <div class="fg-row" style="margin-top:16px">
+      <div class="fg"><label>文件名</label><input type="text" id="export-name" placeholder="带货视频" /></div>
+      <div class="fg"><label>水印</label><select id="export-wm"><option value="none">无水印</option><option value="brand">品牌水印</option></select></div>
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn btn-ghost" data-close="export">取消</button>
+    <button class="btn btn-primary" id="btn-export-confirm">开始导出</button>
+  </div>
+</div>
+
+<script src="./src/shared/ids.js"></script>
+<script src="./src/shared/format.js"></script>
+<script src="./src/app/state.js"></script>
+<script src="./src/app/storage.js"></script>
+<script src="./src/features/workspaces/model.js"></script>
+<script src="./src/features/video-projects/index.js"></script>
+<script src="./src/app/router.js"></script>
+<script src="./src/features/overview/view.js"></script>
+<script src="./src/features/materials/index.js"></script>
+<script src="./src/features/brief/index.js"></script>
+<script src="./src/features/shot-prompts/index.js"></script>
+<script src="./src/features/storyboard/canvas-renderer.js"></script>
+<script src="./src/features/storyboard/index.js"></script>
+<script src="./src/features/shot-images/prompt-editor.js"></script>
+<script src="./src/features/shot-videos/index.js"></script>
+<script src="./src/features/compose/index.js"></script>
+<script src="./src/features/tasks/index.js"></script>
+<script src="./src/shared/modal.js"></script>
+<script src="./src/features/preview/index.js"></script>
+<script src="./src/features/export/index.js"></script>
+<script src="./src/features/workspaces/screen.js"></script>
+<script src="./src/main.js"></script>
+</body>
+</html>
